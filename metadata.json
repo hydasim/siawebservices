@@ -1,0 +1,8 @@
+{
+  "name": "Remix SIA Systems | Studio Architecture \u0026 NFC Solutions",
+  "description": "Tactile NFC products, bespoke web development, and digital experiences crafted for modern businesses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

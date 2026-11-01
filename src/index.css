@@ -1,0 +1,214 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist-pixel";
+
+@theme {
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-geist-pixel: 'Geist Pixel Variable', 'Geist Pixel', monospace;
+
+  --color-surface: #faf9f5;
+  --color-surface-container: #efeeea;
+  --color-surface-container-low: #f5f4f0;
+  --color-surface-container-high: #e9e8e4;
+  --color-surface-container-highest: #e3e2df;
+  --color-surface-container-lowest: #ffffff;
+
+  --color-primary: #090a08;
+  --color-primary-container: #20211f;
+  --color-secondary: #5b6146;
+  --color-secondary-container: #e0e6c3;
+  --color-secondary-fixed: #e0e6c3;
+  --color-on-surface: #1b1c1a;
+  --color-on-surface-variant: #454843;
+  --color-outline: #757873;
+  --color-outline-variant: #c5c7c1;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    background-color: #faf9f5;
+    color: #1b1c1a;
+  }
+  
+  body {
+    background-color: #faf9f5;
+  }
+}
+
+/* Geist Pixel typography helper */
+.font-geist-pixel {
+  font-family: 'Geist Pixel Variable', 'Geist Pixel', monospace;
+}
+
+/* Custom Pixelated Cursor - Hide native desktop cursor when active */
+html.custom-cursor-active,
+html.custom-cursor-active * {
+  cursor: none !important;
+}
+
+/* Material Symbols font icon helper */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+/* Custom scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f5f4f0;
+}
+::-webkit-scrollbar-thumb {
+  background: #c5c7c1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #757873;
+}
+
+/* -------------------------------------------------------------
+ * PREMIUM ANIMATIONS & REFINED MICRO-INTERACTIONS
+ * ------------------------------------------------------------- */
+
+/* Hero Entrance Sequence Keyframes */
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Subtle NFC Contactless Signal Breathing Ripple */
+@keyframes nfcSignalPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.82;
+  }
+}
+
+.animate-hero-eyebrow {
+  animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+.animate-hero-headline {
+  animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+
+.animate-hero-copy {
+  animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+}
+
+.animate-hero-actions {
+  animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+}
+
+.animate-hero-meta {
+  animation: heroFadeIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.7s both;
+}
+
+/* Reusable Interactive Micro-Interaction Classes */
+.nfc-pulse-icon {
+  display: inline-flex;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+}
+
+.group:hover .nfc-pulse-icon {
+  animation: nfcSignalPulse 1.8s ease-in-out infinite;
+}
+
+/* Card hover lift & ambient elevation */
+.card-lift-hover {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease;
+  will-change: transform, box-shadow;
+}
+
+.card-lift-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px -6px rgba(9, 10, 8, 0.08), 0 4px 12px -2px rgba(9, 10, 8, 0.04);
+}
+
+/* Button tactile press feedback */
+.btn-press {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.2s ease,
+              box-shadow 0.2s ease,
+              color 0.2s ease;
+}
+
+.btn-press:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 16px -4px rgba(9, 10, 8, 0.12);
+}
+
+.btn-press:active {
+  transform: translateY(0.5px);
+  box-shadow: 0 2px 6px -2px rgba(9, 10, 8, 0.08);
+}
+
+/* Smooth Navigation Link Underline */
+.nav-link-animated {
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.nav-link-animated::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0%;
+  height: 1.5px;
+  background-color: #5b6146;
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link-animated:hover::after {
+  width: 100%;
+}
+
+/* Respect user's reduced motion system preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
