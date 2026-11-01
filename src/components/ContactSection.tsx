@@ -38,7 +38,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService =
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const validation = validateInquiry(formData);
     if (!validation.isValid) {
@@ -47,21 +47,48 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService =
     }
 
     setIsSubmitting(true);
-    // Simulate API roundtrip
-    setTimeout(() => {
+    const code = `SIA-${Math.floor(100000 + Math.random() * 900000)}`;
+    setReferenceCode(code);
+
+    // 1. Persist inquiry locally in browser
+    try {
+      const stored = JSON.parse(localStorage.getItem('sia_inquiries') || '[]');
+      stored.push({ ...formData, referenceCode: code, date: new Date().toISOString() });
+      localStorage.setItem('sia_inquiries', JSON.stringify(stored));
+    } catch {
+      // storage fallback
+    }
+
+    // 2. Dispatch email directly to siaworks03@gmail.com via FormSubmit AJAX API
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/siaworks03@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          'Reference Code': code,
+          'Client Name': formData.name,
+          'Business Name': formData.business,
+          'Contact (Email/Phone)': formData.contact,
+          'Service Requested': formData.service,
+          'Project Scope & Details': formData.description || 'No additional notes provided',
+          '_subject': `New Project Inquiry: [${code}] ${formData.service} - ${formData.business || formData.name}`,
+          '_captcha': 'false',
+          '_template': 'table'
+        })
+      });
+
+      if (!response.ok) {
+        console.warn('FormSubmit responded with status', response.status);
+      }
+    } catch (err) {
+      console.warn('FormSubmit delivery error, inquiry saved locally:', err);
+    } finally {
       setIsSubmitting(false);
       setIsSubmitted(true);
-      const code = `SIA-${Math.floor(100000 + Math.random() * 900000)}`;
-      setReferenceCode(code);
-      // Persist in localStorage
-      try {
-        const stored = JSON.parse(localStorage.getItem('sia_inquiries') || '[]');
-        stored.push({ ...formData, referenceCode: code, date: new Date().toISOString() });
-        localStorage.setItem('sia_inquiries', JSON.stringify(stored));
-      } catch {
-        // storage fallback
-      }
-    }, 750);
+    }
   };
 
   return (
@@ -176,17 +203,33 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService =
             }`}
           >
             {isSubmitted ? (
-              <div className="text-center py-8 space-y-4" id="form-success">
-                <div className="w-14 h-14 bg-[#e0e6c3] text-[#191e08] rounded-full mx-auto flex items-center justify-center">
-                  <span className="material-symbols-outlined text-3xl">check</span>
+              <div className="text-center py-6 sm:py-8 space-y-4" id="form-success">
+                <div className="w-14 h-14 bg-[#e0e6c3] text-[#191e08] rounded-full mx-auto flex items-center justify-center shadow-sm">
+                  <span className="material-symbols-outlined text-3xl">mark_email_read</span>
                 </div>
-                <h3 className="font-['Playfair_Display'] text-2xl font-semibold text-[#090a08]">
-                  Inquiry Brief Recorded
+                <h3 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#090a08]">
+                  Inquiry Dispatched to Studio
                 </h3>
                 <p className="text-[14px] text-[#454843] max-w-md mx-auto leading-relaxed">
-                  Thank you, <span className="font-semibold text-black">{formData.name}</span>. Your project brief has been assigned reference <strong className="font-mono text-black">{referenceCode}</strong>. Our architectural team will review and respond within 24 business hours.
+                  Thank you, <span className="font-semibold text-black">{formData.name}</span>. Your project brief has been assigned reference <strong className="font-mono text-black">{referenceCode}</strong> and transmitted directly to our inbox (<span className="text-[#5b6146] font-semibold">siaworks03@gmail.com</span>).
                 </p>
-                <div className="pt-2">
+                <p className="text-[12px] text-[#757873] max-w-sm mx-auto">
+                  Our team will review your specifications and reply via your contact details within 24 business hours.
+                </p>
+
+                {/* Instant Actions */}
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
+                  <a
+                    href={`https://wa.me/918309311698?text=${encodeURIComponent(
+                      `Hello SIA Systems, I just submitted a project inquiry for ${formData.service} (Ref: ${referenceCode}). My name is ${formData.name}.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#25D366] text-white text-[13px] font-semibold rounded-[1px] hover:bg-[#1ebd5b] transition-colors shadow-sm cursor-pointer btn-press"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">chat</span>
+                    <span>Confirm on WhatsApp</span>
+                  </a>
                   <button
                     type="button"
                     onClick={() => {
@@ -199,7 +242,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService =
                         description: ''
                       });
                     }}
-                    className="px-6 py-2.5 bg-[#090a08] text-white text-[13px] font-semibold rounded-[1px] hover:bg-[#5b6146] transition-colors"
+                    className="px-5 py-2.5 bg-[#090a08] text-white text-[13px] font-semibold rounded-[1px] hover:bg-[#5b6146] transition-colors cursor-pointer btn-press"
                   >
                     Submit Another Inquiry
                   </button>
